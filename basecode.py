@@ -44,6 +44,8 @@ class SnowflakeDDLParser:
         "BOOLEAN",
         "DATE",
         "TIMESTAMP_NTZ",
+        # Added to support Snowflake GEOGRAPHY type (case-insensitive)
+        "GEOGRAPHY",
     }
 
     def parse(self, sql: str) -> CreateTable:

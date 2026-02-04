@@ -1,0 +1,156 @@
+User: Prompt
+Title:New Feature — Snowflake Parser Support for `GEOGRAPHY` Type
+
+## Problem Statement
+You are given a small SQL parsing library that supports a subset of **Snowflake** DDL. Users report that parsing fails when a Snowflake `CREATE OR REPLACE` statement contains a column whose type is **`GEOGRAPHY`**.
+
+**Failure example**
+```sql
+CREATE OR REPLACE TABLE places (
+  id NUMBER,
+  location GEOGRAPHY
+);
+```
+
+The parser currently recognizes only a limited allow-list of Snowflake types and raises an error for unknown types.
+
+## Requirements
+
+### Functional Requirements
+1. **Recognize `GEOGRAPHY` as a valid Snowflake type**
+   - Must be accepted anywhere a column type is expected in this parser’s supported grammar.
+   - Must be **case-insensitive** (`GEOGRAPHY`, `geography`, `GeOgRaPhY`).
+
+2. **Works with `CREATE OR REPLACE TABLE`**
+   - Statements using `GEOGRAPHY` must parse successfully into the existing AST structures.
+   - Existing supported types must continue to parse as before.
+
+3. **Keep strict type validation**
+   - Unknown types (other than `GEOGRAPHY`) must still raise `ParseError`.
+
+### Non-Functional Requirements
+- Minimal, targeted change consistent with existing code style.
+- No new heavy dependencies.
+- Preserve current public API and behavior for already-supported inputs.
+
+---
+
+## Scope & Constraints
+
+### In Scope
+- Add `GEOGRAPHY` to the parser’s supported type recognition.
+- Ensure case-insensitive matching for the type name.
+
+### Out of Scope
+- Full Snowflake SQL coverage beyond this simplified grammar.
+- Semantic validation of GEOGRAPHY values/functions.
+- Support for other new types unless required to implement `GEOGRAPHY`.
+
+### Constraints
+- **Do not include any other code besides the base class code below.**
+- You may modify this file in the solution, but the test case prompt only provides this base code.
+
+---
+
+## Tasks
+1. Reproduce the failure with a `CREATE OR REPLACE TABLE` statement containing a `GEOGRAPHY` column.
+2. Locate the strict type allow-list and the validation logic.
+3. Implement support for `GEOGRAPHY` (case-insensitive) while preserving strict validation.
+4. Ensure existing supported types still pass and unknown types still fail.
+5. Provide a brief explanation of the change and why it is minimal/safe.
+
+---
+
+## Supporting Files
+- **README.md**
+  - Give me a detailed readme.
+- **tests/test_geography_type.py**
+  - Includes at least:
+    - A test that previously failed: `CREATE OR REPLACE TABLE ... location GEOGRAPHY`
+    - A test confirming case-insensitivity: `location geography`
+    - A negative test ensuring unknown types still fail (e.g., `location MADEUPTYPE`)
+- **run_tests.sh**
+  - One-click test runner: creates/activates venv (optional), installs deps (pytest), runs tests.
+- **run_tests.ps1**
+  - Windows equivalent of `run_tests.sh`.
+
+---
+
+
+GitHub Copilot: Optimizing tool selection...Finding: I located the strict allow-list in `SnowflakeDDLParser._SUPPORTED_TYPES` and will add "GEOGRAPHY" (case-insensitive) and add tests and run scripts to validate the change. Proceeding to update basecode.py and create the test and helper files.
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Created [](file:///c%3A/Users/v-taotzhang/26_02_04/Bugbash_workflow/oswe-vscode-prime/tests/test_geography_type.py)
+
+Created [](file:///c%3A/Users/v-taotzhang/26_02_04/Bugbash_workflow/oswe-vscode-prime/README.md)
+
+Created [](file:///c%3A/Users/v-taotzhang/26_02_04/Bugbash_workflow/oswe-vscode-prime/run_tests.sh)
+
+Created [](file:///c%3A/Users/v-taotzhang/26_02_04/Bugbash_workflow/oswe-vscode-prime/run_tests.ps1)
+
+Ran terminal command: python -m pytest -q
+
+## Summary ✅
+
+I added support for Snowflake's GEOGRAPHY type (case-insensitive) to the parser and added tests + run scripts to validate the change.
+
+---
+
+## What I changed 🔧
+
+### Code
+- File: basecode.py  
+  - Added `"GEOGRAPHY"` to the `_SUPPORTED_TYPES` allow-list.
+  - This leverages existing logic which upper-cases and validates types, so matching remains case-insensitive and strict validation is preserved.
+
+Why this is minimal & safe:
+- Single-line change to the allow-list only.
+- No public API changes; AST behavior is unchanged (types are normalized to UPPER).
+- Unknown types still raise `ParseError` (existing behavior preserved).
+
+### Tests
+- File: test_geography_type.py (new)
+  - Tests that previously failing statement parses:
+    - `CREATE OR REPLACE TABLE places (... location GEOGRAPHY ...)`
+  - Tests case-insensitive parsing: `GEOGRAPHY`, `geography`, `GeOgRaPhY`
+  - Negative test: unknown type `MADEUPTYPE` raises `ParseError`
+
+### Helpers
+- README.md — details about the change and how to run tests.
+- run_tests.sh — Unix/macOS test runner (creates venv, installs pytest, runs tests).
+- run_tests.ps1 — Windows PowerShell equivalent.
+
+---
+
+## Test results ✅
+
+I ran the test suite:
+
+- Result: 5 passed in ~0.41s
+- Command used: `python -m pytest -q`
+
+---
+
+## Files Added / Modified
+- Modified: basecode.py (added `"GEOGRAPHY"` to `_SUPPORTED_TYPES`)
+- Added: test_geography_type.py
+- Added: README.md
+- Added: run_tests.sh
+- Added: run_tests.ps1
+
+---
+
+If you want, I can:
+1. Open a quick PR with these changes and a short commit message.
+2. Add more tests for other supported types or enhance error messages.
+
+Would you like me to create the PR or anything else?
+
+Made changes.
