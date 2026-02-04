@@ -44,6 +44,7 @@ class SnowflakeDDLParser:
         "BOOLEAN",
         "DATE",
         "TIMESTAMP_NTZ",
+        "GEOGRAPHY",
     }
 
     def parse(self, sql: str) -> CreateTable:
