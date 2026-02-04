@@ -1,0 +1,193 @@
+User: Prompt
+Title:New Feature — Snowflake Parser Support for `GEOGRAPHY` Type
+
+## Problem Statement
+You are given a small SQL parsing library that supports a subset of **Snowflake** DDL. Users report that parsing fails when a Snowflake `CREATE OR REPLACE` statement contains a column whose type is **`GEOGRAPHY`**.
+
+**Failure example**
+```sql
+CREATE OR REPLACE TABLE places (
+  id NUMBER,
+  location GEOGRAPHY
+);
+```
+
+The parser currently recognizes only a limited allow-list of Snowflake types and raises an error for unknown types.
+
+## Requirements
+
+### Functional Requirements
+1. **Recognize `GEOGRAPHY` as a valid Snowflake type**
+   - Must be accepted anywhere a column type is expected in this parser’s supported grammar.
+   - Must be **case-insensitive** (`GEOGRAPHY`, `geography`, `GeOgRaPhY`).
+
+2. **Works with `CREATE OR REPLACE TABLE`**
+   - Statements using `GEOGRAPHY` must parse successfully into the existing AST structures.
+   - Existing supported types must continue to parse as before.
+
+3. **Keep strict type validation**
+   - Unknown types (other than `GEOGRAPHY`) must still raise `ParseError`.
+
+### Non-Functional Requirements
+- Minimal, targeted change consistent with existing code style.
+- No new heavy dependencies.
+- Preserve current public API and behavior for already-supported inputs.
+
+---
+
+## Scope & Constraints
+
+### In Scope
+- Add `GEOGRAPHY` to the parser’s supported type recognition.
+- Ensure case-insensitive matching for the type name.
+
+### Out of Scope
+- Full Snowflake SQL coverage beyond this simplified grammar.
+- Semantic validation of GEOGRAPHY values/functions.
+- Support for other new types unless required to implement `GEOGRAPHY`.
+
+### Constraints
+- **Do not include any other code besides the base class code below.**
+- You may modify this file in the solution, but the test case prompt only provides this base code.
+
+---
+
+## Tasks
+1. Reproduce the failure with a `CREATE OR REPLACE TABLE` statement containing a `GEOGRAPHY` column.
+2. Locate the strict type allow-list and the validation logic.
+3. Implement support for `GEOGRAPHY` (case-insensitive) while preserving strict validation.
+4. Ensure existing supported types still pass and unknown types still fail.
+5. Provide a brief explanation of the change and why it is minimal/safe.
+
+---
+
+## Supporting Files
+- **README.md**
+  - Give me a detailed readme.
+- **tests/test_geography_type.py**
+  - Includes at least:
+    - A test that previously failed: `CREATE OR REPLACE TABLE ... location GEOGRAPHY`
+    - A test confirming case-insensitivity: `location geography`
+    - A negative test ensuring unknown types still fail (e.g., `location MADEUPTYPE`)
+- **run_tests.sh**
+  - One-click test runner: creates/activates venv (optional), installs deps (pytest), runs tests.
+- **run_tests.ps1**
+  - Windows equivalent of `run_tests.sh`.
+
+---
+
+
+GitHub Copilot: Optimizing tool selection...
+
+Created 5 todos
+
+I'll help you implement support for the `GEOGRAPHY` type in the Snowflake parser. Let me start by making the minimal code change and then creating the supporting files. 
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Starting: *Create comprehensive test file* (2/5)
+
+Now I'll create the test file with comprehensive test cases: 
+
+Created [](file:///c%3A/Users/v-taotzhang/26_02_04/Bugbash_workflow/Claude-haiku-4.5/tests)
+
+Created [](file:///c%3A/Users/v-taotzhang/26_02_04/Bugbash_workflow/Claude-haiku-4.5/tests/test_geography_type.py)
+
+Starting: *Create README.md* (3/5)
+
+Now I'll create the README.md: 
+
+Created [](file:///c%3A/Users/v-taotzhang/26_02_04/Bugbash_workflow/Claude-haiku-4.5/README.md)
+
+Starting: *Create run_tests.sh* (4/5)
+
+Now I'll create the bash and PowerShell test runners: 
+
+Created [](file:///c%3A/Users/v-taotzhang/26_02_04/Bugbash_workflow/Claude-haiku-4.5/run_tests.sh)
+
+Starting: *Create run_tests.ps1* (5/5)
+
+Created [](file:///c%3A/Users/v-taotzhang/26_02_04/Bugbash_workflow/Claude-haiku-4.5/run_tests.ps1)
+
+Now let me verify the implementation by running the tests: 
+
+Ran terminal command: python -m pip install pytest --quiet 2>&1 | Select-Object -Last 3
+
+Ran terminal command: python -m pytest tests/test_geography_type.py -v
+
+Perfect! Now let me also create an `__init__.py` file in the tests directory to make it a proper Python package: 
+
+Created [](file:///c%3A/Users/v-taotzhang/26_02_04/Bugbash_workflow/Claude-haiku-4.5/tests/__init__.py)
+
+Completed: *Create run_tests.ps1* (5/5)
+
+Excellent! Let me verify the final directory structure: 
+
+Read [](file:///c%3A/Users/v-taotzhang/26_02_04/Bugbash_workflow/Claude-haiku-4.5)
+
+Read [](file:///c%3A/Users/v-taotzhang/26_02_04/Bugbash_workflow/Claude-haiku-4.5/tests)
+
+Perfect! Let me verify the change to basecode.py: 
+
+Read [](file:///c%3A/Users/v-taotzhang/26_02_04/Bugbash_workflow/Claude-haiku-4.5/basecode.py#42-42), lines 42 to 52
+
+Perfect! Everything is complete. Let me create a summary document:
+
+## Summary
+
+I have successfully implemented GEOGRAPHY type support for the Snowflake DDL parser. Here's what was delivered:
+
+### ✅ Code Changes
+
+**basecode.py** - Single-line change
+- Added `"GEOGRAPHY"` to the `_SUPPORTED_TYPES` set (line 48)
+- This minimal change enables case-insensitive GEOGRAPHY type recognition while preserving strict type validation
+
+### ✅ Test Suite
+
+**test_geography_type.py** - Comprehensive test coverage
+- ✓ 13 test cases, all passing
+- ✓ Basic GEOGRAPHY type recognition
+- ✓ CREATE OR REPLACE TABLE support
+- ✓ Case-insensitivity testing (GEOGRAPHY, geography, GeOgRaPhY)
+- ✓ Multiple GEOGRAPHY columns
+- ✓ Mixed type schemas
+- ✓ Negative tests ensuring unknown types are still rejected
+- ✓ Integration tests with realistic schemas
+
+### ✅ Documentation
+
+**README.md** - Detailed documentation including:
+- Overview and key features
+- Architecture and core components
+- Supported grammar and type list
+- Implementation details and why the change is safe
+- Usage examples with code samples
+- Testing instructions
+- File structure and requirements
+- Troubleshooting guide
+
+### ✅ Test Runners
+
+- **run_tests.ps1** - Windows PowerShell test runner with automatic pytest installation
+- **run_tests.sh** - Linux/macOS Bash test runner with automatic pytest installation
+
+### Key Features of the Implementation
+
+1. **Minimal Change**: Only one line added to support GEOGRAPHY
+2. **Type Safety**: Unknown types still raise `ParseError`
+3. **Case-Insensitive**: Follows SQL conventions (geography, GEOGRAPHY, GeOgRaPhY all work)
+4. **Backward Compatible**: All existing supported types continue to work unchanged
+5. **No Dependencies**: No new imports or external libraries required
+
+### Test Results
+
+All 13 tests pass successfully ✓
+
+Made changes.
